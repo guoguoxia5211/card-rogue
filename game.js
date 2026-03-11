@@ -466,6 +466,15 @@ class Player {
         }
     }
     
+    addCardToDeck(cardId, upgraded = false) {
+        const cardData = CARD_DATABASE[cardId];
+        if (cardData) {
+            const card = new Card(cardData, upgraded);
+            this.deck.push(card);
+            this.drawPile.push(card);
+        }
+    }
+    
     addRelic(relicId) {
         const relicData = RELIC_DATABASE[relicId];
         if (relicData && !this.relics.find(r => r.id === relicId)) {
@@ -475,9 +484,6 @@ class Player {
     
     startTurn() {
         // 能力牌效果
-        if (this.strength > 0) {
-            // 力量在攻击时生效
-        }
         if (this.blockPerTurn > 0) {
             this.block += this.blockPerTurn;
         }
@@ -495,10 +501,17 @@ class Player {
         this.block = 0;
         this.comboCount = 0;
         
+        // 抽牌前先确保 drawPile 有牌
+        if (this.drawPile.length === 0 && this.discard.length > 0) {
+            this.drawPile = [...this.discard];
+            this.discard = [];
+        }
+        
         // 抽牌
         this.drawCards(5);
         
         game.updateUI();
+        game.renderHand();
     }
     
     drawCards(count) {
@@ -511,11 +524,10 @@ class Player {
             
             if (this.drawPile.length > 0 && this.hand.length < 10) {
                 const index = Math.floor(Math.random() * this.drawPile.length);
-                this.hand.push(this.drawPile.splice(index, 1)[0]);
+                const card = this.drawPile.splice(index, 1)[0];
+                this.hand.push(card);
             }
         }
-        
-        game.renderHand();
     }
     
     playCard(cardIndex) {
@@ -719,12 +731,12 @@ class Game {
     
     start() {
         this.player = new Player();
-        // 初始卡组
-        this.player.addCard('strike');
-        this.player.addCard('strike');
-        this.player.addCard('defend');
-        this.player.addCard('defend');
-        this.player.addCard('focus');
+        // 初始卡组 - 添加到牌堆
+        this.player.addCardToDeck('strike');
+        this.player.addCardToDeck('strike');
+        this.player.addCardToDeck('defend');
+        this.player.addCardToDeck('defend');
+        this.player.addCardToDeck('focus');
         
         this.floor = 1;
         this.gold = 0;
