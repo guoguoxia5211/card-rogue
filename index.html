@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>卡牌肉鸽 v0.1.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        
+        body {
+            background: #1a1a2e;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #gameContainer {
+            width: 100%;
+            max-width: 600px;
+            height: 100%;
+            max-height: 800px;
+            position: relative;
+            background: linear-gradient(180deg, #2c1810 0%, #1a1a2e 100%);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #topBar {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            z-index: 100;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 18px;
+        }
+        
+        #enemyArea {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+        
+        #enemy {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #F44336, #B71C1C);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            box-shadow: 0 4px 20px rgba(244, 67, 54, 0.4);
+            animation: breathe 2s infinite;
+        }
+        
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        #enemyIntent {
+            position: absolute;
+            top: -40px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 16px;
+            white-space: nowrap;
+        }
+        
+        #playerArea {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        
+        #playerStats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .bar-container {
+            width: 150px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bar {
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        #healthBar {
+            background: linear-gradient(90deg, #F44336, #FF5252);
+        }
+        
+        #energyBar {
+            background: linear-gradient(90deg, #2196F3, #64B5F6);
+        }
+        
+        #blockBar {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+        }
+        
+        #handArea {
+            min-height: 220px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            align-items: center;
+        }
+        
+        .card {
+            min-width: 120px;
+            height: 170px;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card:hover {
+            transform: translateY(-20px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+            z-index: 10;
+        }
+        
+        .card.attack {
+            background: linear-gradient(135deg, #FF6B6B, #EE5A5A);
+        }
+        
+        .card.skill {
+            background: linear-gradient(135deg, #4ECDC4, #45B7AF);
+        }
+        
+        .card.power {
+            background: linear-gradient(135deg, #A78BFA, #9B7DE8);
+        }
+        
+        .card-cost {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 35px;
+            height: 35px;
+            background: #2196F3;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+            border: 3px solid #fff;
+        }
+        
+        .card-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .card-effect {
+            font-size: 12px;
+            margin-top: auto;
+            text-align: center;
+            opacity: 0.9;
+        }
+        
+        .card-type {
+            font-size: 10px;
+            text-align: center;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        
+        #endTurnBtn {
+            background: linear-gradient(180deg, #FF9800, #F57C00);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+            transition: transform 0.1s;
+            align-self: center;
+        }
+        
+        #endTurnBtn:active {
+            transform: scale(0.95);
+        }
+        
+        #startScreen, #gameOverScreen, #victoryScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 1000;
+        }
+        
+        #gameOverScreen, #victoryScreen {
+            display: none;
+        }
+        
+        h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .btn {
+            background: linear-gradient(180deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 500;
+        }
+        
+        #damageNumber {
+            position: absolute;
+            font-size: 48px;
+            font-weight: bold;
+            color: #FF5252;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            pointer-events: none;
+            animation: floatUp 1s forwards;
+            z-index: 200;
+        }
+        
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="topBar">
+            <div class="stat">🗺️ <span id="floor">1</span></div>
+            <div class="stat">⚔️ <span id="enemyName">史莱姆</span></div>
+            <div class="stat">💰 <span id="gold">0</span></div>
+        </div>
+        
+        <div id="enemyArea">
+            <div id="enemyIntent">⚔️ 15</div>
+            <div id="enemy">
+                <div style="font-size: 60px;">👾</div>
+                <div style="margin-top: 10px; font-size: 18px;">
+                    ❤️ <span id="enemyHealth">50</span>/<span id="enemyMaxHealth">50</span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="playerArea">
+            <div id="playerStats">
+                <div class="stat">
+                    ❤️ 生命
+                    <div class="bar-container">
+                        <div class="bar" id="healthBar">50/50</div>
+                    </div>
+                </div>
+                <div class="stat">
+                    🛡️ 格挡
+                    <div class="bar-container">
+                        <div class="bar" id="blockBar" style="width: 0%;">0</div>
+                    </div>
+                </div>
+                <div class="stat">
+                    ⚡ 能量
+                    <div class="bar-container">
+                        <div class="bar" id="energyBar">3/3</div>
+                    </div>
+                </div>
+            </div>
+            <button id="endTurnBtn" onclick="game.endTurn()">结束回合</button>
+        </div>
+        
+        <div id="handArea"></div>
+        
+        <div id="startScreen">
+            <h1>🃏 卡牌肉鸽</h1>
+            <p style="font-size: 18px; margin-bottom: 30px; opacity: 0.9;">Card Roguelike</p>
+            <button class="btn" onclick="game.start()">开始冒险</button>
+            <p style="margin-top: 20px; font-size: 14px; opacity: 0.7;">出牌战斗 · 组建卡组 · 挑战 BOSS</p>
+        </div>
+        
+        <div id="gameOverScreen">
+            <h1>💀 游戏结束</h1>
+            <p id="finalScore" style="font-size: 24px; margin-bottom: 30px;">到达层数：1</p>
+            <button class="btn" onclick="game.start()">再来一局</button>
+        </div>
+        
+        <div id="victoryScreen">
+            <h1>🏆 胜利！</h1>
+            <p style="font-size: 24px; margin-bottom: 30px;">击败了最终 BOSS！</p>
+            <button class="btn" onclick="game.start()">继续冒险</button>
+        </div>
+        
+        <div id="message"></div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
