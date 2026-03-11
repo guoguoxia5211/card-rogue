@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>卡牌肉鸽 v0.1.0</title>
+    <title>卡牌肉鸽 v0.2.0</title>
     <style>
         * {
             margin: 0;
@@ -49,7 +49,13 @@
             display: flex;
             align-items: center;
             gap: 5px;
-            font-size: 18px;
+            font-size: 16px;
+        }
+        
+        #relics {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
         }
         
         #enemyArea {
@@ -314,6 +320,7 @@
             <div class="stat">🗺️ <span id="floor">1</span></div>
             <div class="stat">⚔️ <span id="enemyName">史莱姆</span></div>
             <div class="stat">💰 <span id="gold">0</span></div>
+            <div id="relics"></div>
         </div>
         
         <div id="enemyArea">
@@ -354,9 +361,9 @@
         
         <div id="startScreen">
             <h1>🃏 卡牌肉鸽</h1>
-            <p style="font-size: 18px; margin-bottom: 30px; opacity: 0.9;">Card Roguelike</p>
+            <p style="font-size: 18px; margin-bottom: 30px; opacity: 0.9;">Card Roguelike v0.2.0</p>
             <button class="btn" onclick="game.start()">开始冒险</button>
-            <p style="margin-top: 20px; font-size: 14px; opacity: 0.7;">出牌战斗 · 组建卡组 · 挑战 BOSS</p>
+            <p style="margin-top: 20px; font-size: 14px; opacity: 0.7;">30 张卡牌 · 遗物系统 · 10 层挑战</p>
         </div>
         
         <div id="gameOverScreen">
@@ -367,7 +374,7 @@
         
         <div id="victoryScreen">
             <h1>🏆 胜利！</h1>
-            <p style="font-size: 24px; margin-bottom: 30px;">击败了最终 BOSS！</p>
+            <p style="font-size: 24px; margin-bottom: 30px;">通关 10 层！</p>
             <button class="btn" onclick="game.start()">继续冒险</button>
         </div>
         
